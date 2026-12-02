@@ -1,3 +1,7 @@
+# Phase 1 bonus calculation corrections
+- [x] Floor the initial weekly credit, backfill, and staff Bonus Unit display; correct only the obsolete task-unit description.
+- [x] Three focused calculation regression tests and diff checks passed; automatic preview build reports build OK; nothing deployed or published.
+
 # My ID visual redesign
 - [x] Refine live card layout and CSS-only lighting without changing data loading.
 - [x] Redesign existing Canvas download as a complete static print card.

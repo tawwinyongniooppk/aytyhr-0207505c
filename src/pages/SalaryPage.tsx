@@ -245,7 +245,7 @@ export default function SalaryPage() {
   // 0 bonus and it grows as units are approved (1u, 2u, 3u, 4u).
   const baseSalary = Math.max(0, Number(salary?.base_salary ?? 0));
   const monthlyBonusPot = Math.max(0, Number(salary?.bonus ?? 0));
-  const perUnitBonus = monthlyBonusPot > 0 ? Math.round(monthlyBonusPot / 4) : 0;
+  const perUnitBonus = monthlyBonusPot > 0 ? Math.floor(monthlyBonusPot / 4) : 0;
 
   const earnedUnits = Math.min(
     4,

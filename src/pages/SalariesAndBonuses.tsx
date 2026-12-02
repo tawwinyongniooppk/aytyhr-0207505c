@@ -583,7 +583,7 @@ export default function SalariesAndBonuses() {
               <p className="text-xs text-muted-foreground mt-1">
                 Adds to this month's final salary. Split into <b>4 units</b>: per-unit ={" "}
                 <b>{Math.floor((Number(form.bonus) || 0) / 4).toLocaleString()} Ks</b>.
-                Each approved task (weekly = 1 unit, bi-weekly = 2 units) credits that share.
+                Every eligible task earns exactly 1 Unit, regardless of duration or type, and credits that share upon approval.
               </p>
             </div>
             <div>
