@@ -114,10 +114,11 @@ Deno.serve(async (req) => {
 
     // 3. Load relevant profiles
     const userIds = Array.from(new Set(open.map((r: any) => r.user_id)));
-    const { data: profiles } = await admin
+    const { data: profiles, error: profilesErr } = await admin
       .from("profiles")
-      .select("id, full_name, base_salary, work_day, check_out_time, work_schedule, deduction_rate_per_minute, early_deduction_per_minute")
+      .select("id, full_name, base_salary, bonus_amount, work_day, check_out_time, work_schedule, deduction_rate_per_minute, early_deduction_per_minute")
       .in("id", userIds);
+    if (profilesErr) throw profilesErr;
     const profileMap = new Map<string, any>((profiles ?? []).map((p: any) => [p.id, p]));
     const { data: adminRows } = await admin.from("profiles").select("id").in("role", ["admin", "assistant"]);
     const adminIds = (adminRows ?? []).map((r: any) => r.id);
@@ -213,14 +214,17 @@ Deno.serve(async (req) => {
       }
 
       // Ensure salary row
-      let { data: salary } = await admin.from("salaries")
+      let { data: salary, error: salaryErr } = await admin.from("salaries")
         .select("*").eq("user_id", att.user_id).eq("month", monthStart).maybeSingle();
+      if (salaryErr) throw salaryErr;
       if (!salary) {
+        if (!profile || profile.bonus_amount == null) throw new Error("Bonus configuration unavailable");
         const baseSalary = Number(profile.base_salary) || 300000;
-        const { data: created } = await admin.from("salaries").insert({
+        const { data: created, error: createErr } = await admin.from("salaries").insert({
           user_id: att.user_id, month: monthStart,
-          base_salary: baseSalary, current_salary: baseSalary, total_deductions: 0,
+          base_salary: baseSalary, current_salary: baseSalary, total_deductions: 0, bonus: profile.bonus_amount,
         }).select().single();
+        if (createErr || !created) throw createErr ?? new Error("Salary creation failed");
         salary = created;
       }
 

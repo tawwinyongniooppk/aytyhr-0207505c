@@ -121,11 +121,12 @@ Deno.serve(async (req) => {
     const admin = createClient(SUPABASE_URL, SERVICE_ROLE);
 
     // 1) All active staff
-    const { data: staff } = await admin
+    const { data: staff, error: staffErr } = await admin
       .from("profiles")
-      .select("id, full_name")
+      .select("id, full_name, bonus_amount")
       .eq("role", "staff");
-    const staffList = (staff as { id: string; full_name: string }[]) || [];
+    if (staffErr) throw staffErr;
+    const staffList = (staff as { id: string; full_name: string; bonus_amount: number }[]) || [];
 
     // 2) Find admins (to attribute the system event)
     const { data: admins } = await admin
@@ -240,12 +241,14 @@ Deno.serve(async (req) => {
 
     // 6a) Prefetch monthly bonus for all missing users in a single query
     const missingIds = missing.map((s) => s.id);
-    const { data: salRows } = await admin
+    const { data: salRows, error: salaryErr } = await admin
       .from("salaries")
       .select("user_id, bonus")
       .eq("month", monthStart)
       .in("user_id", missingIds);
-    const bonusByUser = new Map<string, number>();
+    if (salaryErr) throw salaryErr;
+    // Only absent monthly rows fall back; an existing monthly zero stays zero.
+    const bonusByUser = new Map<string, number>(staffList.map((s) => [s.id, Number(s.bonus_amount)]));
     for (const r of (salRows as { user_id: string; bonus: number | null }[]) || []) {
       bonusByUser.set(r.user_id, Number(r.bonus ?? 0));
     }

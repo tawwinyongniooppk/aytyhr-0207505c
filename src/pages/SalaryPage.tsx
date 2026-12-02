@@ -208,6 +208,11 @@ export default function SalaryPage() {
     ]);
 
     const salaryFields = ((profRes as any).data as any[] | null)?.[0] ?? null;
+    if (salRes.error || (profRes as any).error) {
+      toast({ title: "Failed to load salary", description: "Please retry; bonus configuration could not be verified.", variant: "destructive" });
+      setLoading(false);
+      return;
+    }
     if (salRes.data) setSalary(salRes.data as unknown as SalaryData);
     else if (salaryFields) {
       const baseFromProfile = Number(salaryFields.base_salary) || 0;
@@ -215,7 +220,7 @@ export default function SalaryPage() {
         base_salary: baseFromProfile,
         current_salary: baseFromProfile,
         total_deductions: 0,
-        bonus: 0,
+        bonus: Number(salaryFields.bonus_amount ?? 0),
         manual_deduction: 0,
         deduction_reason: "",
         last_updated: new Date().toISOString(),

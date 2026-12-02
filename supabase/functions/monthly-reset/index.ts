@@ -60,7 +60,12 @@ Deno.serve(async (req) => {
     // Seed next month's salaries so Day-1 Base Salary transactions appear immediately.
     const nextMonthStart = tomorrow.slice(0, 7) + "-01";
     const { data: seeded, error: seedErr } = await supabase.rpc("seed_monthly_salaries", { p_month: nextMonthStart });
-    if (seedErr) console.error("[monthly-reset] seed error", seedErr);
+    if (seedErr) {
+      console.error("[monthly-reset] seed error", seedErr);
+      return new Response(JSON.stringify({ ok: false, reset_completed: true, seeding_completed: false, reset_month: monthStart, seeded_month: nextMonthStart, error: "Salary seeding failed after reset completed" }), {
+        status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
 
     return new Response(JSON.stringify({ ok: true, reset_month: monthStart, seeded_month: nextMonthStart, seeded_count: seeded ?? 0 }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },

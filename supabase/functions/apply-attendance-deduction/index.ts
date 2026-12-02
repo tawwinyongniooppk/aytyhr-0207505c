@@ -123,16 +123,19 @@ Deno.serve(async (req) => {
     }
 
     // Ensure salary row
-    let { data: salary } = await admin.from("salaries")
+    let { data: salary, error: salaryErr } = await admin.from("salaries")
       .select("*").eq("user_id", user.id).eq("month", monthStart).maybeSingle();
+    if (salaryErr) throw salaryErr;
     if (!salary) {
-      const { data: profile } = await admin.from("profiles")
-        .select("base_salary").eq("id", user.id).maybeSingle();
+      const { data: profile, error: profileErr } = await admin.from("profiles")
+        .select("base_salary, bonus_amount").eq("id", user.id).maybeSingle();
+      if (profileErr || !profile) throw profileErr ?? new Error("Bonus configuration unavailable");
       const baseSalary = profile?.base_salary ?? 300000;
-      const { data: created } = await admin.from("salaries")
+      const { data: created, error: createErr } = await admin.from("salaries")
         .insert({ user_id: user.id, month: monthStart, base_salary: baseSalary,
-          current_salary: baseSalary, total_deductions: 0 })
+          current_salary: baseSalary, total_deductions: 0, bonus: profile.bonus_amount })
         .select().single();
+      if (createErr || !created) throw createErr ?? new Error("Salary creation failed");
       salary = created;
     }
 

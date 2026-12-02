@@ -19,6 +19,7 @@ interface StaffRow {
   id: string;
   full_name: string;
   base_salary: number;
+  bonus_amount?: number | null;
   avatar_url?: string | null;
 }
 
@@ -232,7 +233,7 @@ export default function SalariesAndBonuses() {
     const sal = salaryMap[member.id];
     setEditId(member.id);
     setForm({
-      bonus: String(sal?.bonus ?? 0),
+      bonus: String(sal ? sal.bonus : (member.bonus_amount ?? 0)),
       manual_deduction: String(sal?.manual_deduction ?? 0),
       deduction_reason: sal?.deduction_reason ?? "",
     });

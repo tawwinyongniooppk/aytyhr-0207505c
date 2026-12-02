@@ -1,3 +1,8 @@
+# Phase 2 persistent bonus configuration
+- [ ] Implement the approved minimal source and existing SQL-function corrections; do not deploy or publish.
+- [ ] Run focused persistence checks and verify the migration without changing historical production data.
+- [ ] Reconcile the nine differing staff configurations individually; blocked awaiting each staff member's correct amount and scoped reconciliation approval.
+
 # Phase 1 bonus calculation corrections
 - [x] Floor the initial weekly credit, backfill, and staff Bonus Unit display; correct only the obsolete task-unit description.
 - [x] Three focused calculation regression tests and diff checks passed; automatic preview build reports build OK; nothing deployed or published.

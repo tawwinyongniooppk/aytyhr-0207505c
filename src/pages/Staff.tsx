@@ -28,6 +28,7 @@ interface StaffProfile {
   full_name: string;
   role: string;
   base_salary: number;
+  bonus_amount?: number | null;
   phone: string;
   emergency_phone?: string;
   join_date: string;
@@ -322,7 +323,7 @@ export default function Staff() {
       phone: member.phone || "",
       emergency_phone: (member as any).emergency_phone || "",
       join_date: member.join_date || "",
-      bonus: String(sal?.bonus ?? 0),
+      bonus: String(sal ? sal.bonus : (member.bonus_amount ?? 0)),
       manual_deduction: String(sal?.manual_deduction ?? 0),
       deduction_reason: sal?.deduction_reason ?? "",
       late_rate: String(member.late_deduction_per_minute ?? member.deduction_rate_per_minute ?? 200),
