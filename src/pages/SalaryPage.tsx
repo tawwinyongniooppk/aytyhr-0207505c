@@ -99,6 +99,7 @@ function getForgetCheckoutDate(title?: string | null, fallback?: string | null) 
 export default function SalaryPage() {
   const { user } = useAuth();
   const { profile, isNeutralClass, isStaff } = useProfile();
+  const { toast } = useToast();
   const [salary, setSalary] = useState<SalaryData | null>(null);
   const [loading, setLoading] = useState(true);
   const [manualLeaveDeductions, setManualLeaveDeductions] = useState<any[]>([]);

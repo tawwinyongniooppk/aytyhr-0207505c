@@ -18,4 +18,5 @@
 - [x] Gate Attendance on notification permission and successful existing device registration, retaining location enforcement and notification controls.
 - [x] Deploy targeted sender and weekly notification fixes; 13 focused tests passed and latest automatic app checks passed.
 - [ ] Verify authenticated Attendance/setup, real token registration, and foreground/background/both-party delivery; blocked by unavailable authorized session and real-device environment.
-- [ ] Resolve Notification Centre concurrency/replay and ambiguous duplicate-message rules; blocked pending explicit delivery/idempotency design approval or intended-rule clarification.
+- [ ] Resolve Notification Centre concurrency/replay and ambiguous duplicate-message rules; blocked pending explicit delivery/idempotency design approval or intended-rule clarification.- [ ] Phase 2 DB migration (.lovable/proposed-migrations/phase2-bonus-persistence.sql) — awaiting user approval; then deploy the 4 edited functions
+- [ ] Nine-staff Nov/Dec bonus reconciliation — on hold until user gives per-staff amounts
