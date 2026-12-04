@@ -14,6 +14,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useProfile } from "@/hooks/useProfile";
 import { useToast } from "@/hooks/use-toast";
 import { formatMMTDate, formatMMTDateTime, formatMMTMonthLabel, getMMTMonthStartISO, getMMTMonthEndISO, getMMTTodayISO } from "@/lib/mmt";
+import { parseNonNegativeInteger } from "@/lib/financialInput";
 
 interface StaffRow {
   id: string;
@@ -240,15 +241,19 @@ export default function SalariesAndBonuses() {
   };
 
   const handleSave = async () => {
-    if (!editId) return;
+    if (!editId || !isAdminRole) return;
     const member = staff.find((s) => s.id === editId);
     if (!member) return;
+    const bonus = parseNonNegativeInteger(form.bonus);
+    if (bonus === null) {
+      toast({ title: "Invalid Bonus Amount", description: "Enter a non-negative whole MMK amount, including 0.", variant: "destructive" });
+      return;
+    }
     setSaving(true);
     const monthStart = getMonthStart();
     const existing = salaryMap[editId];
     const baseSalary = existing?.base_salary ?? member.base_salary;
     const autoDeductions = existing?.total_deductions ?? 0;
-    const bonus = Number(form.bonus) || 0;
     const manualDeduction = Number(form.manual_deduction) || 0;
     const current = Math.max(0, baseSalary + bonus - autoDeductions - manualDeduction);
     const payload: any = {
@@ -580,7 +585,7 @@ export default function SalariesAndBonuses() {
           <div className="space-y-4 mt-2">
             <div>
               <Label>Bonus (kyats)</Label>
-              <Input type="number" value={form.bonus} onChange={(e) => setForm({ ...form, bonus: e.target.value })} />
+              <Input type="number" min={0} step={1} value={form.bonus} onChange={(e) => setForm({ ...form, bonus: e.target.value })} />
               <p className="text-xs text-muted-foreground mt-1">
                 Adds to this month's final salary. Split into <b>4 units</b>: per-unit ={" "}
                 <b>{Math.floor((Number(form.bonus) || 0) / 4).toLocaleString()} Ks</b>.

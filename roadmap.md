@@ -1,3 +1,11 @@
+# Urgent Admin Staff Setup and salary save permissions
+- [x] Trace only the Admin and Assistant Admin save paths, role checks, grants, and field guards.
+- [x] Implement the narrow permission correction while preserving Phase 2 and Admin-only financial protection.
+- [x] Prepare separate proposed SQL without applying, deploying, publishing, or changing production data.
+- [x] Run focused local permission and zero-bonus checks; typecheck and automatic preview build pass.
+- [ ] Apply `.lovable/proposed-migrations/admin-staff-save-permissions.sql` and publish the frontend; blocked awaiting explicit approval.
+- [ ] Verify real Admin and Assistant Admin saves after application; no production mutations were attempted during this request.
+
 # Phase 2 persistent bonus configuration
 - [ ] Implement the approved minimal source and existing SQL-function corrections; do not deploy or publish.
 - [ ] Run focused persistence checks and verify the migration without changing historical production data.

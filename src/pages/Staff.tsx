@@ -14,6 +14,7 @@ import { useProfile } from "@/hooks/useProfile";
 import { useToast } from "@/hooks/use-toast";
 import { STAFF_DIRECTORY_KEY } from "@/hooks/useStaffDirectory";
 import { formatMMTMonthLabel, getMMTMonthStartISO } from "@/lib/mmt";
+import { parseNonNegativeInteger } from "@/lib/financialInput";
 import type { Json } from "@/integrations/supabase/types";
 
 interface DaySchedule {
@@ -150,59 +151,39 @@ export default function Staff() {
       return;
     }
 
-    // Derive legacy single-day fields from the first active day for back-compat
+    const bonus = isAdminRole ? parseNonNegativeInteger(form.bonus) : 0;
+    if (bonus === null) {
+      toast({ title: "Invalid Bonus Amount", description: "Enter a non-negative whole MMK amount, including 0.", variant: "destructive" });
+      return;
+    }
+
+    // Derive legacy single-day fields from the first active day for back-compat.
     const firstActive = WORK_DAYS.find((d) => schedule[d]?.active) || "Monday";
     const legacyDay = schedule[firstActive] || { active: true, check_in: "09:00", check_out: "16:00" };
-    const updateData: any = {
+    const updateData = {
       join_date: form.join_date || null,
       check_in_time: legacyDay.check_in,
       check_out_time: legacyDay.check_out,
       work_day: firstActive,
       work_schedule: schedule,
     };
-    // Only admin can update salary settings
-    if (isAdminRole) {
-      // Contact details are owner-only. Do not send stale/masked contact values
-      // when an Admin or Assistant is saving attendance settings.
-      updateData.base_salary = Number(form.base_salary) || 300000;
-      updateData.late_deduction_per_minute = Math.max(0, Number(form.late_rate) || 0);
-      updateData.early_deduction_per_minute = Math.max(0, Number(form.early_rate) || 0);
-      updateData.partial_leave_deduction_per_minute = Math.max(0, Number(form.partial_rate) || 0);
-      updateData.overtime_rate_per_minute = Math.max(0, Number(form.overtime_rate) || 0);
-    }
 
-    // Update the specific staff member's profile.
-    // Only admins can read back other users' profile rows (financial/contact
-    // fields are admin-only), so non-admin roles rely on the affected-row count.
-    // Assistant Admin cannot directly read another profile row after the
-    // privacy hardening, so a direct PostgREST UPDATE cannot reliably resolve
-    // the target row. Use the narrow attendance-settings RPC for that role;
-    // Admin keeps the existing update path (including financial settings).
-    const saveResult = currentUserRole === "assistant"
-      ? await supabase.rpc("update_staff_attendance_settings", {
-          p_staff_id: editId,
-          p_join_date: form.join_date || null,
-          p_check_in_time: legacyDay.check_in,
-          p_check_out_time: legacyDay.check_out,
-          p_work_day: firstActive,
-          p_work_schedule: schedule as unknown as Json,
-        })
-      : await supabase
-          .from("profiles")
-          .update(updateData, { count: "exact" })
-          .eq("id", editId);
+    // Both management roles use the existing narrow, server-side attendance RPC.
+    const scheduleResult = await supabase.rpc("update_staff_attendance_settings", {
+      p_staff_id: editId,
+      p_join_date: form.join_date || null,
+      p_check_in_time: legacyDay.check_in,
+      p_check_out_time: legacyDay.check_out,
+      p_work_day: firstActive,
+      p_work_schedule: schedule as unknown as Json,
+    });
 
-    const error = saveResult.error;
-
-    if (error) {
-      console.error("Profile update failed", error);
-      toast({ title: "Save failed", description: error.message, variant: "destructive" });
+    if (scheduleResult.error) {
+      console.error("Attendance settings update failed", scheduleResult.error);
+      toast({ title: "Save failed", description: scheduleResult.error.message, variant: "destructive" });
       return;
     }
-    const didUpdate = currentUserRole === "assistant"
-      ? saveResult.data === true
-      : "count" in saveResult && saveResult.count !== 0;
-    if (!didUpdate) {
+    if (scheduleResult.data !== true) {
       toast({
         title: "Save failed",
         description: "No staff record was updated. You may not have permission to modify this profile.",
@@ -211,13 +192,30 @@ export default function Staff() {
       return;
     }
 
-
-    // Admin: upsert monthly salary financial fields (bonus, manual deduction, reason)
+    // Admin-only financial profile fields use a separate restricted RPC.
     if (isAdminRole) {
-      const monthStart = getMonthStart();
-      const bonus = Number(form.bonus) || 0;
-      const manualDeduction = Number(form.manual_deduction) || 0;
       const baseSalary = Number(form.base_salary) || 300000;
+      const financialResult = await (supabase as any).rpc("update_staff_financial_settings", {
+        p_staff_id: editId,
+        p_base_salary: baseSalary,
+        p_late_deduction_per_minute: Math.max(0, Number(form.late_rate) || 0),
+        p_early_deduction_per_minute: Math.max(0, Number(form.early_rate) || 0),
+        p_partial_leave_deduction_per_minute: Math.max(0, Number(form.partial_rate) || 0),
+        p_overtime_rate_per_minute: Math.max(0, Number(form.overtime_rate) || 0),
+      });
+      if (financialResult.error) {
+        console.error("Financial settings update failed", financialResult.error);
+        toast({ title: "Schedule saved, financial settings not updated", description: financialResult.error.message, variant: "destructive" });
+        return;
+      }
+      if (financialResult.data !== true) {
+        toast({ title: "Financial settings not updated", description: "No eligible staff record was updated.", variant: "destructive" });
+        return;
+      }
+
+      // Admin: upsert monthly salary financial fields (bonus, manual deduction, reason).
+      const monthStart = getMonthStart();
+      const manualDeduction = Number(form.manual_deduction) || 0;
       const existing = salaryMap[editId];
       const autoDeductions = existing?.total_deductions ?? 0;
       const current = Math.max(0, baseSalary + bonus - autoDeductions - manualDeduction);
@@ -239,14 +237,15 @@ export default function Staff() {
       if (salRes.error) {
         console.error("Salary upsert failed", salRes.error);
         toast({
-          title: "Schedule saved, salary not updated",
+          title: "Profile settings saved, salary not updated",
           description: salRes.error.message,
           variant: "destructive",
         });
+        return;
       }
     }
 
-    // Optimistically reflect the saved schedule on the selected staff card
+    // Optimistically reflect the saved schedule on the selected staff card.
     setStaff((prev) =>
       prev.map((m) =>
         m.id === editId
@@ -257,7 +256,7 @@ export default function Staff() {
               check_out_time: updateData.check_out_time,
               work_day: updateData.work_day,
               work_schedule: schedule,
-              ...(isAdminRole ? { base_salary: updateData.base_salary } : {}),
+              ...(isAdminRole ? { base_salary: Number(form.base_salary) || 300000 } : {}),
             }
           : m
       )
@@ -266,7 +265,12 @@ export default function Staff() {
     // Schedule/work_day changed → refresh the shared staff directory cache.
     queryClient.invalidateQueries({ queryKey: STAFF_DIRECTORY_KEY });
 
-    toast({ title: "Saved", description: `Updated schedule for ${form.full_name || "staff member"}.` });
+    toast({
+      title: "Saved",
+      description: isAdminRole
+        ? `Updated settings and salary for ${form.full_name || "staff member"}.`
+        : `Updated schedule for ${form.full_name || "staff member"}.`,
+    });
 
     setForm({ full_name: "", role: "staff", base_salary: "300000", phone: "", emergency_phone: "", join_date: "", bonus: "0", manual_deduction: "0", deduction_reason: "", late_rate: "200", early_rate: "200", partial_rate: "200", overtime_rate: "200" });
     setSchedule(defaultSchedule());
