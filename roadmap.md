@@ -10,7 +10,9 @@
 - [x] Existing Phase 2 source and focused regression tests are prepared.
 - [x] Applied existing Phase 2 SQL once as 0003_phase2_bonus_persistence; all four live function definitions verified by read-only query.
 - [x] Deployed only apply-attendance-deduction, auto-checkout, auto-weekly-task-credit, and monthly-reset from existing source; deployment tool reported success for all four.
-- [ ] Check frontend and publish existing changes; report publishing separately from deployment completion and live verification.
+- [x] Frontend automatic build reports build OK; nine existing bonus regression tests passed; basic prepublish security checks passed without additional fixes.
+- [x] Publishing requested for https://aytyhr.lovable.app; tool reports scheduled, not completed.
+- [ ] Confirm frontend publishing completion; waiting for deployment completion notice.
 - [ ] Live Phase 2 verification without changing historical records; monthly reset and actual bonus saves require separate safe test conditions.
 - [ ] Reconcile the nine differing staff configurations individually; blocked awaiting each staff member's correct amount and scoped reconciliation approval.
 
