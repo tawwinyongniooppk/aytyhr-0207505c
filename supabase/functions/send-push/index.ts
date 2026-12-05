@@ -194,7 +194,29 @@ Deno.serve(async (req) => {
           });
         }
       }
+
+      if (isPrivileged && !event) {
+        // Privileged free-form messages: bounded content, real staff recipients only.
+        if (userIds.length > 500 || !userIds.every((id) => typeof id === "string" && /^[0-9a-f-]{36}$/i.test(id))) {
+          return new Response(JSON.stringify({ error: "invalid_targets" }), {
+            status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+          });
+        }
+        const { data: known } = await admin.from("profiles").select("id").in("id", userIds);
+        const knownIds = new Set(((known ?? []) as { id: string }[]).map((r) => r.id));
+        userIds = userIds.filter((id) => knownIds.has(id));
+        title = title.slice(0, 120);
+        message = message.slice(0, 1000);
+      }
     }
+
+    // Only in-app paths may be sent by users; the server-side notice sender
+    // may additionally pass a validated https link.
+    const isInternalPath = (u: string) => /^\/(?![\/\\])[^\s]*$/.test(u);
+    const isSafeHttps = (u: string) => {
+      try { const x = new URL(u); return x.protocol === "https:" && u.length <= 500; } catch { return false; }
+    };
+    if (!isInternalPath(url) && !(isServiceRole && isSafeHttps(url))) url = "/";
 
 
     if (!userIds.length) return new Response(JSON.stringify({ ok: false, error: "no_targets" }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });

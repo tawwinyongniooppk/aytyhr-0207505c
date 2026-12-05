@@ -118,11 +118,11 @@ export function NotificationComposer({ editingRow, onDone, onClearEdit }: Props)
         cacheControl: "3600", upsert: false,
       });
       if (error) throw error;
-      // Generate a long-lived signed URL (10 years). Private bucket, signed URL keeps
+      // Generate a signed URL valid for one year. Private bucket, signed URL keeps
       // the asset accessible to FCM notification renderers and the app preview.
       const { data: signed, error: sErr } = await supabase.storage
         .from("notification-banners")
-        .createSignedUrl(path, 60 * 60 * 24 * 365 * 10);
+        .createSignedUrl(path, 60 * 60 * 24 * 365);
       if (sErr) throw sErr;
       setBannerUrl(signed.signedUrl);
       toast.success("Banner uploaded");

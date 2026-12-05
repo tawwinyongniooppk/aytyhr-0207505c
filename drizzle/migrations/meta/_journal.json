@@ -8,6 +8,20 @@
       "when": 1796431937404,
       "tag": "0000_admin_staff_save_permissions",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796433242521,
+      "tag": "0001_block_self_benefit_writes",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796433290852,
+      "tag": "0002_overtime_no_self_approval",
+      "breakpoints": true
     }
   ]
 }

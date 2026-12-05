@@ -111,8 +111,17 @@ Deno.serve(async (req) => {
     if (notif.action_type === "internal" && notif.action_target) {
       url = notif.action_target.startsWith("/") ? notif.action_target : `/${notif.action_target}`;
     } else if (notif.action_type === "external" && notif.action_target) {
-      url = notif.action_target;
+      try {
+        const ext = new URL(notif.action_target);
+        if (ext.protocol !== "https:" || notif.action_target.length > 500) throw new Error("bad");
+        url = ext.toString();
+      } catch {
+        return new Response(JSON.stringify({ ok: false, error: "invalid_external_link" }), {
+          status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
     }
+    if (url.startsWith("//") || url.startsWith("/\\")) url = "/";
 
     // Invoke send-push (service-role) so it bypasses caller-target restrictions
     const pushRes = await fetch(`${SUPABASE_URL}/functions/v1/send-push`, {

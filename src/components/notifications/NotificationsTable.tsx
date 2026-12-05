@@ -84,9 +84,18 @@ export function NotificationsTable({ onEdit, refreshToken }: Props) {
   };
 
   const remove = async (id: string) => {
+    const { data: row } = await supabase.from("notifications").select("banner_url").eq("id", id).maybeSingle();
     const { error } = await supabase.from("notifications").delete().eq("id", id);
-    if (error) toast.error(error.message);
-    else toast.success("Deleted");
+    if (error) { toast.error(error.message); return; }
+    // Remove the banner image too, unless another notice still uses it,
+    // so old links to a deleted notice stop working.
+    const bannerUrl = (row as { banner_url?: string | null } | null)?.banner_url;
+    const path = bannerUrl?.match(/\/notification-banners\/([^?]+)/)?.[1];
+    if (bannerUrl && path) {
+      const { count } = await supabase.from("notifications").select("id", { count: "exact", head: true }).eq("banner_url", bannerUrl);
+      if (!count) await supabase.storage.from("notification-banners").remove([decodeURIComponent(path)]);
+    }
+    toast.success("Deleted");
   };
 
   const sendNow = async (id: string) => {

@@ -908,6 +908,21 @@ export type Database = {
     }
     Functions: {
       _get_cron_secret: { Args: Record<PropertyKey, never>; Returns: string }
+      _task_status_monitor_all: {
+        Args: { p_month_start: string }
+        Returns: {
+          all_done: number
+          approved: number
+          full_name: string
+          in_progress: number
+          new_task: number
+          overdue: number
+          reject: number
+          sequence: number
+          submitted: number
+          user_id: string
+        }[]
+      }
       admin_list_profiles: {
         Args: Record<PropertyKey, never>
         Returns: {
