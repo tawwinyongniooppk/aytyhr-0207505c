@@ -4,12 +4,14 @@
 - [x] Prepare separate proposed SQL without applying, deploying, publishing, or changing production data.
 - [x] Run focused local permission and zero-bonus checks; typecheck and automatic preview build pass.
 - [x] Apply only `.lovable/proposed-migrations/admin-staff-save-permissions.sql`; migration succeeded without errors and without changing existing application records.
-- [ ] Confirm frontend deployment completion; publishing requested for https://aytyhr.lovable.app after read-only migration confirmation and the minimal frontend check. Completion is not yet verified.
-- [ ] Verify real Admin and Assistant Admin saves; on hold pending separate user approval for live testing.
+- [x] Staff Setup frontend publishing completed; user confirmed all five live permission checks passed. Do not revisit this fix.
 
 # Phase 2 persistent bonus configuration
-- [ ] Implement the approved minimal source and existing SQL-function corrections; do not deploy or publish.
-- [ ] Run focused persistence checks and verify the migration without changing historical production data.
+- [x] Existing Phase 2 source and focused regression tests are prepared.
+- [x] Applied existing Phase 2 SQL once as 0003_phase2_bonus_persistence; all four live function definitions verified by read-only query.
+- [x] Deployed only apply-attendance-deduction, auto-checkout, auto-weekly-task-credit, and monthly-reset from existing source; deployment tool reported success for all four.
+- [ ] Check frontend and publish existing changes; report publishing separately from deployment completion and live verification.
+- [ ] Live Phase 2 verification without changing historical records; monthly reset and actual bonus saves require separate safe test conditions.
 - [ ] Reconcile the nine differing staff configurations individually; blocked awaiting each staff member's correct amount and scoped reconciliation approval.
 
 # Phase 1 bonus calculation corrections
@@ -27,5 +29,4 @@
 - [x] Gate Attendance on notification permission and successful existing device registration, retaining location enforcement and notification controls.
 - [x] Deploy targeted sender and weekly notification fixes; 13 focused tests passed and latest automatic app checks passed.
 - [ ] Verify authenticated Attendance/setup, real token registration, and foreground/background/both-party delivery; blocked by unavailable authorized session and real-device environment.
-- [ ] Resolve Notification Centre concurrency/replay and ambiguous duplicate-message rules; blocked pending explicit delivery/idempotency design approval or intended-rule clarification.- [ ] Phase 2 DB migration (.lovable/proposed-migrations/phase2-bonus-persistence.sql) — awaiting user approval; then deploy the 4 edited functions
-- [ ] Nine-staff Nov/Dec bonus reconciliation — on hold until user gives per-staff amounts
+- [ ] Resolve Notification Centre concurrency/replay and ambiguous duplicate-message rules; blocked pending explicit delivery/idempotency design approval or intended-rule clarification.

@@ -1002,6 +1002,7 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: {
           base_salary: number
+          bonus_amount: number
           deduction_rate_per_minute: number
           early_deduction_per_minute: number
           late_deduction_per_minute: number
