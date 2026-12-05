@@ -20,6 +20,7 @@ export type Database = {
           updated_at: string
           value: string
         }
+        ComputedFields: never
         Insert: {
           key: string
           updated_at?: string
@@ -48,6 +49,7 @@ export type Database = {
           location_status: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           check_in_distance?: number | null
           check_in_lat?: number | null
@@ -96,6 +98,7 @@ export type Database = {
           unit_count: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount?: number
           approved_date?: string | null
@@ -142,6 +145,7 @@ export type Database = {
           submitted_at: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           approved_at?: string | null
           approved_by?: string | null
@@ -191,6 +195,7 @@ export type Database = {
           title: string
           visibility: string
         }
+        ComputedFields: never
         Insert: {
           assigned_to_all?: boolean
           created_at?: string
@@ -226,6 +231,7 @@ export type Database = {
           position: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           animation_speed_seconds?: number
           animation_style?: string
@@ -257,6 +263,7 @@ export type Database = {
           start_date: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           created_at?: string
@@ -292,6 +299,7 @@ export type Database = {
           user_agent: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -317,6 +325,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           balance?: number
           period_start?: string
@@ -341,6 +350,7 @@ export type Database = {
           title: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by: string
@@ -379,6 +389,7 @@ export type Database = {
           unpaid_salary_deducted: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           balance_deducted?: boolean
           created_at?: string
@@ -420,15 +431,16 @@ export type Database = {
           class: string
           format: string
           id: string
-          template_json: Json
+          template_json: NonNullable<Json>
           updated_at: string
           updated_by: string | null
         }
+        ComputedFields: never
         Insert: {
           class: string
           format?: string
           id?: string
-          template_json?: Json
+          template_json?: NonNullable<Json>
           updated_at?: string
           updated_by?: string | null
         }
@@ -436,7 +448,7 @@ export type Database = {
           class?: string
           format?: string
           id?: string
-          template_json?: Json
+          template_json?: NonNullable<Json>
           updated_at?: string
           updated_by?: string | null
         }
@@ -454,6 +466,7 @@ export type Database = {
           title: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           action_target?: string | null
           banner_url?: string | null
@@ -507,6 +520,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           action_target?: string | null
           action_type?: string
@@ -566,6 +580,7 @@ export type Database = {
           title: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount?: number
           created_at?: string
@@ -623,8 +638,9 @@ export type Database = {
           role: string
           sequence: number
           work_day: string
-          work_schedule: Json
+          work_schedule: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           base_salary?: number
@@ -647,7 +663,7 @@ export type Database = {
           role?: string
           sequence?: number
           work_day?: string
-          work_schedule?: Json
+          work_schedule?: NonNullable<Json>
         }
         Update: {
           avatar_url?: string | null
@@ -671,7 +687,7 @@ export type Database = {
           role?: string
           sequence?: number
           work_day?: string
-          work_schedule?: Json
+          work_schedule?: NonNullable<Json>
         }
         Relationships: []
       }
@@ -688,6 +704,7 @@ export type Database = {
           total_deductions: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           base_salary?: number
           bonus?: number
@@ -727,6 +744,7 @@ export type Database = {
           title: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           created_at?: string
@@ -773,6 +791,7 @@ export type Database = {
           title: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           created_at?: string
@@ -816,6 +835,7 @@ export type Database = {
           submitted_at: string | null
           title: string
         }
+        ComputedFields: never
         Insert: {
           approved_at?: string | null
           approved_by?: string | null
@@ -863,6 +883,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           all_done_units?: number
           assigned_units?: number
@@ -886,9 +907,9 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      _get_cron_secret: { Args: never; Returns: string }
+      _get_cron_secret: { Args: Record<PropertyKey, never>; Returns: string }
       admin_list_profiles: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           avatar_url: string | null
           base_salary: number
@@ -911,7 +932,7 @@ export type Database = {
           role: string
           sequence: number
           work_day: string
-          work_schedule: Json
+          work_schedule: NonNullable<Json>
         }[]
         SetofOptions: {
           from: "*"
@@ -924,7 +945,10 @@ export type Database = {
         Args: { p_overtime_id: string }
         Returns: Json
       }
-      can_manage_branding: { Args: never; Returns: boolean }
+      can_manage_branding: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       compute_bonus_per_unit: {
         Args: { p_month: string; p_user_id: string }
         Returns: number
@@ -940,7 +964,7 @@ export type Database = {
         }
         Returns: string
       }
-      current_user_role: { Args: never; Returns: string }
+      current_user_role: { Args: Record<PropertyKey, never>; Returns: string }
       dashboard_monthly_attendance: {
         Args: { p_month_end: string; p_month_start: string }
         Returns: {
@@ -960,7 +984,7 @@ export type Database = {
         }[]
       }
       get_my_salary_fields: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           base_salary: number
           deduction_rate_per_minute: number
@@ -971,7 +995,7 @@ export type Database = {
         }[]
       }
       get_overtime_financials: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           amount: number
           id: string
@@ -1003,7 +1027,7 @@ export type Database = {
           role: string
           sequence: number
           work_day: string
-          work_schedule: Json
+          work_schedule: NonNullable<Json>
         }[]
         SetofOptions: {
           from: "*"
@@ -1037,12 +1061,18 @@ export type Database = {
           partial_leave_deduction_per_minute: number
         }[]
       }
-      is_admin_or_assistant: { Args: never; Returns: boolean }
-      is_admin_or_it_manager: { Args: never; Returns: boolean }
-      is_it_manager: { Args: never; Returns: boolean }
-      is_privileged_user: { Args: never; Returns: boolean }
+      is_admin_or_assistant: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
+      is_admin_or_it_manager: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
+      is_it_manager: { Args: Record<PropertyKey, never>; Returns: boolean }
+      is_privileged_user: { Args: Record<PropertyKey, never>; Returns: boolean }
       list_public_profiles: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           full_name: string
           id: string
@@ -1050,7 +1080,7 @@ export type Database = {
         }[]
       }
       list_staff_directory: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           avatar_url: string
           check_in_time: string
@@ -1066,11 +1096,26 @@ export type Database = {
         }[]
       }
       monthly_reset_for: { Args: { p_month: string }; Returns: undefined }
-      purge_old_leave_logs: { Args: never; Returns: undefined }
-      purge_old_salary_logs: { Args: never; Returns: undefined }
-      purge_old_task_logs: { Args: never; Returns: undefined }
-      refresh_auto_checkout_schedule: { Args: never; Returns: undefined }
-      reset_leave_balances_yearly: { Args: never; Returns: undefined }
+      purge_old_leave_logs: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      purge_old_salary_logs: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      purge_old_task_logs: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      refresh_auto_checkout_schedule: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      reset_leave_balances_yearly: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       reset_yearly_bonus_progress: {
         Args: { p_cycle_start_year: number }
         Returns: undefined
@@ -1088,6 +1133,17 @@ export type Database = {
           p_staff_id: string
           p_work_day: string
           p_work_schedule: Json
+        }
+        Returns: boolean
+      }
+      update_staff_financial_settings: {
+        Args: {
+          p_base_salary: number
+          p_early_deduction_per_minute: number
+          p_late_deduction_per_minute: number
+          p_overtime_rate_per_minute: number
+          p_partial_leave_deduction_per_minute: number
+          p_staff_id: string
         }
         Returns: boolean
       }

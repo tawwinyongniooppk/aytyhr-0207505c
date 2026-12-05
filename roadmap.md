@@ -3,8 +3,9 @@
 - [x] Implement the narrow permission correction while preserving Phase 2 and Admin-only financial protection.
 - [x] Prepare separate proposed SQL without applying, deploying, publishing, or changing production data.
 - [x] Run focused local permission and zero-bonus checks; typecheck and automatic preview build pass.
-- [ ] Apply `.lovable/proposed-migrations/admin-staff-save-permissions.sql` and publish the frontend; blocked awaiting explicit approval.
-- [ ] Verify real Admin and Assistant Admin saves after application; no production mutations were attempted during this request.
+- [x] Apply only `.lovable/proposed-migrations/admin-staff-save-permissions.sql`; migration succeeded without errors and without changing existing application records.
+- [ ] Publish the frontend; on hold pending separate user approval after reviewing the SQL application result.
+- [ ] Verify real Admin and Assistant Admin saves; on hold pending separate user approval for live testing.
 
 # Phase 2 persistent bonus configuration
 - [ ] Implement the approved minimal source and existing SQL-function corrections; do not deploy or publish.
