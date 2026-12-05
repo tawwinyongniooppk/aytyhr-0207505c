@@ -4,7 +4,7 @@
 - [x] Prepare separate proposed SQL without applying, deploying, publishing, or changing production data.
 - [x] Run focused local permission and zero-bonus checks; typecheck and automatic preview build pass.
 - [x] Apply only `.lovable/proposed-migrations/admin-staff-save-permissions.sql`; migration succeeded without errors and without changing existing application records.
-- [ ] Publish the frontend; on hold pending separate user approval after reviewing the SQL application result.
+- [ ] Confirm frontend deployment completion; publishing requested for https://aytyhr.lovable.app after read-only migration confirmation and the minimal frontend check. Completion is not yet verified.
 - [ ] Verify real Admin and Assistant Admin saves; on hold pending separate user approval for live testing.
 
 # Phase 2 persistent bonus configuration
