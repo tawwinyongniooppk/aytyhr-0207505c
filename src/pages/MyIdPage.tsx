@@ -100,7 +100,7 @@ export default function MyIdPage() {
           </div>
           <dl className="mt-4 w-full divide-y divide-border/40">
             {fields.map(({ icon: Icon, label, value }) => (
-              <div key={label} className="grid grid-cols-[minmax(0,0.95fr)_minmax(0,1.55fr)] items-start gap-3 py-2">
+              <div key={label} className={`grid ${label === "School Address" ? "grid-cols-1 gap-1 sm:grid-cols-[minmax(0,0.95fr)_minmax(0,1.55fr)] sm:gap-3" : "grid-cols-[minmax(0,0.95fr)_minmax(0,1.55fr)] gap-3"} items-start py-2`}>
                 <dt className="flex items-start gap-1.5 text-[11px] leading-[1.8] text-muted-foreground">
                   <Icon aria-hidden className="mt-1 h-3 w-3 shrink-0 opacity-70" />{label}
                 </dt>

@@ -435,25 +435,25 @@ export default function SalariesAndBonuses() {
       {/* Aggregate summary */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <Card className="border border-border shadow-none">
-          <CardContent className="p-4">
+          <CardContent className="p-4 sm:p-4">
             <div className="flex items-center gap-2 mb-1"><DollarSign className="h-4 w-4 text-muted-foreground" /><span className="text-xs text-muted-foreground">Total Base</span></div>
             <p className="text-lg font-bold font-display">{totals.base.toLocaleString()} <span className="text-xs font-normal text-muted-foreground">Ks</span></p>
           </CardContent>
         </Card>
         <Card className="border border-accent/30 bg-accent/5 shadow-none">
-          <CardContent className="p-4">
+          <CardContent className="p-4 sm:p-4">
             <div className="flex items-center gap-2 mb-1"><Sparkles className="h-4 w-4 text-accent" /><span className="text-xs text-muted-foreground">Total Bonus</span></div>
             <p className="text-lg font-bold font-display text-accent">+{totals.bonus.toLocaleString()} <span className="text-xs font-normal text-muted-foreground">Ks</span></p>
           </CardContent>
         </Card>
         <Card className="border border-destructive/30 shadow-none">
-          <CardContent className="p-4">
+          <CardContent className="p-4 sm:p-4">
             <div className="flex items-center gap-2 mb-1"><TrendingDown className="h-4 w-4 text-destructive" /><span className="text-xs text-muted-foreground">Total Deductions</span></div>
             <p className="text-lg font-bold font-display text-destructive">-{totals.deductions.toLocaleString()} <span className="text-xs font-normal text-muted-foreground">Ks</span></p>
           </CardContent>
         </Card>
         <Card className="border border-primary/30 bg-primary/5 shadow-none">
-          <CardContent className="p-4">
+          <CardContent className="p-4 sm:p-4">
             <div className="flex items-center gap-2 mb-1"><Wallet className="h-4 w-4 text-primary" /><span className="text-xs text-muted-foreground">Total Payable</span></div>
             <p className="text-lg font-bold font-display text-primary">{totals.final.toLocaleString()} <span className="text-xs font-normal text-muted-foreground">Ks</span></p>
           </CardContent>

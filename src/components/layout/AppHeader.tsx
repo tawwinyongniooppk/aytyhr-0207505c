@@ -121,7 +121,7 @@ export function AppHeader() {
           </div>
           <div className="min-w-0">
             <p className="text-xs font-medium leading-tight text-muted-foreground">{getGreeting()}</p>
-            <p className="truncate font-display text-sm font-semibold leading-tight md:text-base">
+            <p className="truncate font-display text-sm font-semibold leading-[1.8] py-1 md:leading-tight md:py-[0.1em] md:text-base">
               {profile.full_name || "Welcome"}
             </p>
           </div>
