@@ -2,17 +2,17 @@
 - [x] Follow-up selection: block manager self-assignment through the task RPC and direct assignment INSERT/reassignment. Admin all-staff and Assistant staff-only UI already exclude the caller, so those workflows remain unchanged; no existing tasks/credits changed.
 - [x] Remove the remaining inline credential argument from the future auto-checkout schedule generator; use its already-loaded vault credential. Do not execute the generator or change current schedules. Old credential revocation remains unverified.
 - [x] Use one-hour new notification image links and renew saved links for composer previews/new dispatches; deploy only dispatch-notification. Existing sent records and stored images remain untouched. All 60 focused tests and mocked browser preview/edit checks passed; automatic build OK.
-- [ ] Revoke old image links by replacing existing images, and coordinate legacy callback credential revocation; require explicit owner approval before changing old links or current schedules.
+- [ ] Complete the two authorized security repairs only after the access blockers below are resolved; stop before destructive operations and preserve all images, references, payroll logic, and schedules.
 - [x] Fix and mark fixed 13 of the 16 newly selected grouped Security tab issues; all other finding statuses remain untouched.
 - [x] Apply selected attribution, attendance-clock, approval-history, leave-balance, overtime, notification-result, and private-read guards without recalculating historical records.
 - [x] Deploy current-account recipient validation and race-safe deadline approval; verify live guards and account-deletion cascade read-only.
 - [x] All 54 focused security and salary tests passed; browser-only mocked checks passed for both task sources (first approval/stale review rejection) and sent-notice editing without changing its delivery result. Latest automatic build OK.
 - [x] Self-assigned bonus restriction: safe fix confirmed against existing task-assignee role filters and applied; assignment-to-all workflow is preserved.
-- [ ] Revoke year-long image links: awaiting owner approval to replace existing notification images; old links cannot be revoked by shortening new links.
+- [ ] Revoke year-long image links: authorized on January 1 at 15:52 UTC, but the scoped Storage API listing returned HTTP 403. All 11 objects remain in the private bucket; replacement reads and authorized-user image access cannot be verified, so no objects or references were changed and no old links were revoked.
 - [ ] Publish frontend approval and notification-edit corrections; awaiting the user's publishing request. Real device push delivery remains unverified; direct live checks were blocked by the connection layer.
 - [x] Apply only the self-assignment INSERT review guard; preserve existing UPDATE protections, automation, and historical data.
 - [x] Eleven isolated local PostgreSQL regression tests passed; production function and INSERT trigger verified read-only; automatic build OK. Selected self-assignment finding marked fixed.
-- [ ] Resolve the exposed legacy scheduled-job credential; pending approval for a coordinated authentication/schedule transition, not a blind key replacement.
+- [ ] Resolve the exposed legacy scheduled-job credential: authorized on January 1 at 15:52 UTC, but all five listed jobs are unmanaged, with no editable target/body/authentication metadata. The supported migration requires temporary replacement jobs, which this request forbids. No secrets, callbacks, or schedules were changed; needs supported in-place schedule authentication migration before rotation.
 
 # Scoped text layout fixes
 - [x] Preserve the existing desktop salary-summary spacing, mobile Myanmar-name clearance, and mobile My ID address layout changes.
