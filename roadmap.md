@@ -1,3 +1,8 @@
+# Selected security findings (January 1)
+- [x] Apply only the self-assignment INSERT review guard; preserve existing UPDATE protections, automation, and historical data.
+- [x] Eleven isolated local PostgreSQL regression tests passed; production function and INSERT trigger verified read-only; automatic build OK. Selected self-assignment finding marked fixed.
+- [ ] Resolve the exposed legacy scheduled-job credential; pending approval for a coordinated authentication/schedule transition, not a blind key replacement.
+
 # Scoped text layout fixes
 - [x] Preserve the existing desktop salary-summary spacing, mobile Myanmar-name clearance, and mobile My ID address layout changes.
 - [x] Verify four salary cards at 1280px and Myanmar name/address at 390px and 360px using browser-only mocked network data; no production calls or writes and no page/same-origin errors.

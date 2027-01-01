@@ -29,6 +29,13 @@
       "when": 1796435886524,
       "tag": "0003_phase2_bonus_persistence",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798816408413,
+      "tag": "0004_block_self_assignment_review_insert",
+      "breakpoints": true
     }
   ]
 }
