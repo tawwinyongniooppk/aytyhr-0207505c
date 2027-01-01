@@ -36,6 +36,13 @@
       "when": 1798816408413,
       "tag": "0004_block_self_assignment_review_insert",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1798816761261,
+      "tag": "0005_selected_security_guards",
+      "breakpoints": true
     }
   ]
 }

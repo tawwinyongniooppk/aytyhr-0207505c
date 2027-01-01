@@ -120,7 +120,8 @@ Deno.serve(async (req) => {
         const { error: bulkUpErr } = await supabase
           .from("tasks")
           .update({ submission_status: "approved", approved_at: nowIso, auto_approved: true })
-          .in("id", toApprove.map((t: any) => t.id));
+          .in("id", toApprove.map((t: any) => t.id))
+          .eq("submission_status", "submitted");
         if (bulkUpErr) console.error("[deadline-sweep] bulk approve tasks", bulkUpErr);
         else log.auto_approved_tasks = toApprove.length;
       }
@@ -202,7 +203,8 @@ Deno.serve(async (req) => {
           const { error: bulkUpErr } = await supabase
             .from("calendar_event_assignments")
             .update({ submission_status: "approved", approved_at: nowIso, auto_approved: true })
-            .in("id", toApprove.map((a: any) => a.id));
+            .in("id", toApprove.map((a: any) => a.id))
+            .eq("submission_status", "submitted");
           if (bulkUpErr) console.error("[deadline-sweep] bulk approve assignments", bulkUpErr);
           else log.auto_approved_assignments = toApprove.length;
         }

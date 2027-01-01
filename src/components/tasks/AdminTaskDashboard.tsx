@@ -369,17 +369,23 @@ export function AdminTaskDashboard({
       const deadlineDate = item.dueDate || null;
 
       if (item.source === "task") {
-        const { error } = await supabase
+        const { data: reviewed, error } = await supabase
           .from("tasks")
           .update({ submission_status: "approved", approved_at: approvedAt, approved_by: user.id })
-          .eq("id", item.sourceId);
+          .eq("id", item.sourceId)
+          .eq("submission_status", "submitted")
+          .select("id");
         if (error) throw error;
+        if (!reviewed?.length) throw new Error("Task was already reviewed");
       } else if (item.assignmentId) {
-        const { error } = await supabase
+        const { data: reviewed, error } = await supabase
           .from("calendar_event_assignments")
           .update({ submission_status: "approved", approved_at: approvedAt, approved_by: user.id })
-          .eq("id", item.assignmentId);
+          .eq("id", item.assignmentId)
+          .eq("submission_status", "submitted")
+          .select("id");
         if (error) throw error;
+        if (!reviewed?.length) throw new Error("Assignment was already reviewed");
       }
 
       // Instant bonus credit when the deadline has already passed ("All Done").

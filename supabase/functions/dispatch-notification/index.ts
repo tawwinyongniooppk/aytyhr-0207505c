@@ -3,6 +3,7 @@
 // (bearing CRON_SECRET / service-role).
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
+import { activeRecipientIds } from "../_shared/active-recipients.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_ROLE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -14,7 +15,7 @@ interface DispatchBody {
 }
 
 async function resolveTargets(admin: ReturnType<typeof createClient>, audience: string, ids: string[]) {
-  if (audience === "specific") return ids;
+  if (audience === "specific") return activeRecipientIds(admin, ids);
   let q = admin.from("profiles").select("id");
   if (audience === "admins") q = q.in("role", ["admin", "assistant"]);
   else if (audience === "staff") q = q.eq("role", "staff");

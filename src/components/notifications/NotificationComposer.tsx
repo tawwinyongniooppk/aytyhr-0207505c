@@ -185,7 +185,9 @@ export function NotificationComposer({ editingRow, onDone, onClearEdit }: Props)
 
   const persist = async (payload: NotifPayload): Promise<string | null> => {
     if (editingRow) {
-      const { error } = await supabase.from("notifications").update(payload).eq("id", editingRow.id);
+      // Editing content must not reset a sender-owned delivery result.
+      const { error } = await supabase.from("notifications")
+        .update({ ...payload, status: editingRow.status }).eq("id", editingRow.id);
       if (error) { toast.error(error.message); return null; }
       return editingRow.id;
     }
@@ -200,7 +202,7 @@ export function NotificationComposer({ editingRow, onDone, onClearEdit }: Props)
     setSaving(true);
     const id = await persist(payload);
     setSaving(false);
-    if (id) { toast.success("Saved as draft"); reset(); onDone(); }
+    if (id) { toast.success(editingRow?.status === "sent" ? "Notification updated" : "Saved as draft"); reset(); onDone(); }
   };
 
   const handleSendNow = async () => {
@@ -214,8 +216,9 @@ export function NotificationComposer({ editingRow, onDone, onClearEdit }: Props)
         body: { notification_id: id },
       });
       if (error) throw error;
-      const j = data as { ok?: boolean; sent?: number; failed?: number; error?: string };
-      if (j.ok) toast.success(`Sent to ${j.sent} device${j.sent === 1 ? "" : "s"}`);
+      const j = data as { ok?: boolean; already_sent?: boolean; sent?: number; failed?: number; error?: string };
+      if (j.already_sent) toast.info("Already sent. Duplicate this notification to send a new copy.");
+      else if (j.ok) toast.success(`Sent to ${j.sent} device${j.sent === 1 ? "" : "s"}`);
       else toast.error("Dispatch failed", { description: j.error ?? "no devices reached" });
       reset(); onDone();
     } catch (e) {

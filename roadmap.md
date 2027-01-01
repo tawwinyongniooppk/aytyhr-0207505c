@@ -1,4 +1,11 @@
 # Selected security findings (January 1)
+- [x] Fix and mark fixed 13 of the 16 newly selected grouped Security tab issues; all other finding statuses remain untouched.
+- [x] Apply selected attribution, attendance-clock, approval-history, leave-balance, overtime, notification-result, and private-read guards without recalculating historical records.
+- [x] Deploy current-account recipient validation and race-safe deadline approval; verify live guards and account-deletion cascade read-only.
+- [x] All 54 focused security and salary tests passed; browser-only mocked checks passed for both task sources (first approval/stale review rejection) and sent-notice editing without changing its delivery result. Latest automatic build OK.
+- [ ] Self-assigned bonus eligibility restriction: awaiting owner approval because the assignment-to-all workflow may change.
+- [ ] Revoke year-long image links: awaiting owner approval to replace existing notification images; old links cannot be revoked by shortening new links.
+- [ ] Publish frontend approval and notification-edit corrections; awaiting the user's publishing request. Real device push delivery remains unverified; direct live checks were blocked by the connection layer.
 - [x] Apply only the self-assignment INSERT review guard; preserve existing UPDATE protections, automation, and historical data.
 - [x] Eleven isolated local PostgreSQL regression tests passed; production function and INSERT trigger verified read-only; automatic build OK. Selected self-assignment finding marked fixed.
 - [ ] Resolve the exposed legacy scheduled-job credential; pending approval for a coordinated authentication/schedule transition, not a blind key replacement.
