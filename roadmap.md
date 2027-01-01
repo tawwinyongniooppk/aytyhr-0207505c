@@ -1,3 +1,9 @@
+# Scoped text layout fixes
+- [x] Preserve the existing desktop salary-summary spacing, mobile Myanmar-name clearance, and mobile My ID address layout changes.
+- [x] Verify four salary cards at 1280px and Myanmar name/address at 390px and 360px using browser-only mocked network data; no production calls or writes and no page/same-origin errors.
+- [x] Review screenshots and confirm the automatic frontend build is OK.
+- [ ] Publish these visual changes; waiting for the user's publishing request. Actual signed-in production display remains unverified.
+
 # Urgent Admin Staff Setup and salary save permissions
 - [x] Trace only the Admin and Assistant Admin save paths, role checks, grants, and field guards.
 - [x] Implement the narrow permission correction while preserving Phase 2 and Admin-only financial protection.
