@@ -1,9 +1,13 @@
 # Selected security findings (January 1)
+- [x] Follow-up selection: block manager self-assignment through the task RPC and direct assignment INSERT/reassignment. Admin all-staff and Assistant staff-only UI already exclude the caller, so those workflows remain unchanged; no existing tasks/credits changed.
+- [x] Remove the remaining inline credential argument from the future auto-checkout schedule generator; use its already-loaded vault credential. Do not execute the generator or change current schedules. Old credential revocation remains unverified.
+- [x] Use one-hour new notification image links and renew saved links for composer previews/new dispatches; deploy only dispatch-notification. Existing sent records and stored images remain untouched. All 60 focused tests and mocked browser preview/edit checks passed; automatic build OK.
+- [ ] Revoke old image links by replacing existing images, and coordinate legacy callback credential revocation; require explicit owner approval before changing old links or current schedules.
 - [x] Fix and mark fixed 13 of the 16 newly selected grouped Security tab issues; all other finding statuses remain untouched.
 - [x] Apply selected attribution, attendance-clock, approval-history, leave-balance, overtime, notification-result, and private-read guards without recalculating historical records.
 - [x] Deploy current-account recipient validation and race-safe deadline approval; verify live guards and account-deletion cascade read-only.
 - [x] All 54 focused security and salary tests passed; browser-only mocked checks passed for both task sources (first approval/stale review rejection) and sent-notice editing without changing its delivery result. Latest automatic build OK.
-- [ ] Self-assigned bonus eligibility restriction: awaiting owner approval because the assignment-to-all workflow may change.
+- [x] Self-assigned bonus restriction: safe fix confirmed against existing task-assignee role filters and applied; assignment-to-all workflow is preserved.
 - [ ] Revoke year-long image links: awaiting owner approval to replace existing notification images; old links cannot be revoked by shortening new links.
 - [ ] Publish frontend approval and notification-edit corrections; awaiting the user's publishing request. Real device push delivery remains unverified; direct live checks were blocked by the connection layer.
 - [x] Apply only the self-assignment INSERT review guard; preserve existing UPDATE protections, automation, and historical data.

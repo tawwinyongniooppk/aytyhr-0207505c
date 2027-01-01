@@ -1,6 +1,6 @@
 # Selected security verification — January 1, 2027
 
-Scope: only the 17 selected findings, grouped into 16 Security tab issues. Management reported 13 fixed, 0 ignored, 3 remaining. The earlier self-assignment INSERT finding and all unselected findings were left untouched.
+Initial scope: only the 17 selected findings, grouped into 16 Security tab issues. Management initially reported 13 fixed, 0 ignored, 3 remaining. The follow-up selected only those three remaining findings: one is now fixed, two remain active. All unselected findings were left untouched.
 
 ## Rules and paths checked
 
@@ -30,8 +30,19 @@ Scope: only the 17 selected findings, grouped into 16 Security tab issues. Manag
 
 ## Contextual approval still required
 
-1. Restrict self-created bonus assignments without silently changing assignment-to-all eligibility or automatic credits.
+1. Completed safely: restrict manager self-assignment through the creation function and direct assignment insertion/reassignment. CalendarPage already excludes the caller: Admin selects staff/assistants; Assistant selects staff only. The legitimate assignment-to-all workflow is unchanged.
 2. Replace existing notification images to revoke old year-long signed links; reducing expiry for new links cannot revoke previously issued links.
 3. Coordinate transition of unmanaged scheduled callbacks away from the exposed legacy credential; do not blindly replace the bearer or interrupt payroll jobs. Existing schedule metadata was inspected; no schedules/secrets were changed this turn.
 
-These three selected issues remain active and were not ignored or marked fixed.
+Only the image-link and legacy-credential issues remain active. The self-assignment issue was marked fixed; no finding was ignored.
+
+## Follow-up verification — 15:28 UTC request
+
+- Applied manager self-assignment guard and verified the live RPC and table trigger read-only. Ten isolated PostgreSQL tests passed: Admin/Assistant self rejection, atomic mixed-batch rejection, normal all-staff and staff assignment, direct INSERT/reassignment rejection, submission of another manager's task, automation, and exact-window duplicate validation.
+- Read the legacy tasks financial guard, CalendarPage candidate-role filters, auto-weekly-task-credit automatic assignment path, and task-deadline-sweep approval path. No additional change to automation or existing task/bonus records was needed.
+- Storage audit found 11 notification image objects, one notification with an image reference, and 11 delivery image references. Existing storage objects, links, and sent records were not deleted or rewritten.
+- New uploaded images use one-hour signed links. Composer editing and new dispatches renew saved links at use time through a pure shared helper. External image behaviour is unchanged. Existing old links are not revoked by this change, so the image finding remains active.
+- Only dispatch-notification was deployed. Browser-only mocked tests exercised renewal of a saved link with expiry 3600, successful notice editing, unchanged original sent time/count, and the prior task approval checks. No production push sends or uploads occurred.
+- Live cron getter/verifier read from vault and their execution grants are restricted. The future checkout schedule generator still had an inline credential argument despite loading the vault credential; replaced only that argument with the loaded credential and verified the live definition read-only. The generator was not executed and no current schedule was changed.
+- Verification of the old exposed credential could not complete: the read query could not execute the restricted verifier, and the privileged migration check found no retrievable candidate in legacy migration history. That attempted verification migration rolled back without changes. No secret value was printed, saved, rotated, or returned. The legacy credential finding remains active until coordinated revocation is approved and verified.
+- All 60 focused tests passed across seven files. Latest automatic build OK. Independent review unavailable on Free workspace. Frontend publishing and real device delivery remain unverified.

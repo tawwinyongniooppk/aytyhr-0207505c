@@ -4,6 +4,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { activeRecipientIds } from "../_shared/active-recipients.ts";
+import { freshNotificationBanner } from "../_shared/notification-banner.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_ROLE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -98,10 +99,12 @@ Deno.serve(async (req) => {
       });
     }
 
+    // Refresh at dispatch time so saved drafts do not need long-lived links.
+    const bannerUrl = await freshNotificationBanner(admin, notif.banner_url, SUPABASE_URL);
     const { error: deliveryError } = await admin.from("notification_deliveries").upsert(
       targetIds.map((userId: string) => ({
         notification_id: notif.id, user_id: userId, title: notif.title, body: notif.body,
-        banner_url: notif.banner_url, action_target: notif.action_target,
+        banner_url: bannerUrl, action_target: notif.action_target,
       })),
       { onConflict: "notification_id,user_id" },
     );
@@ -141,7 +144,7 @@ Deno.serve(async (req) => {
           notification_id: notif.id,
           layout: notif.layout,
           icon_key: notif.icon_key,
-          banner: notif.banner_url ?? "",
+          banner: bannerUrl ?? "",
           action_type: notif.action_type,
           action_target: notif.action_target ?? "",
           tag: `notif-${notif.id}`,

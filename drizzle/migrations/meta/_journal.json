@@ -43,6 +43,20 @@
       "when": 1798816761261,
       "tag": "0005_selected_security_guards",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798817461146,
+      "tag": "0006_block_manager_self_assignment",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1798817544819,
+      "tag": "0007_remove_legacy_schedule_credential_literal",
+      "breakpoints": true
     }
   ]
 }

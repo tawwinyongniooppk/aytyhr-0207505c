@@ -15,6 +15,7 @@ import { Loader2, Upload, Send, Save, X, Image as ImageIcon } from "lucide-react
 import { cn } from "@/lib/utils";
 import { NotificationPreview, ICON_MAP, type NotifIconKey, type NotifLayout } from "./NotificationPreview";
 import { useStaffDirectory } from "@/hooks/useStaffDirectory";
+import { freshNotificationBanner, NOTIFICATION_BANNER_TTL_SECONDS } from "../../../supabase/functions/_shared/notification-banner";
 
 const INTERNAL_ROUTES = [
   { value: "/dashboard", label: "Dashboard" },
@@ -82,6 +83,7 @@ export function NotificationComposer({ editingRow, onDone, onClearEdit }: Props)
 
   useEffect(() => {
     if (!editingRow) return;
+    let cancelled = false;
     setTitle(editingRow.title);
     setBody(editingRow.body);
     setBannerUrl(editingRow.banner_url ?? "");
@@ -91,6 +93,10 @@ export function NotificationComposer({ editingRow, onDone, onClearEdit }: Props)
     setActionTarget(editingRow.action_target ?? "");
     setAudience(editingRow.audience);
     setSpecificIds(editingRow.audience_user_ids ?? []);
+    void freshNotificationBanner(supabase, editingRow.banner_url, import.meta.env.VITE_SUPABASE_URL)
+      .then(url => { if (!cancelled) setBannerUrl(url ?? ""); })
+      .catch(() => { if (!cancelled) toast.error("Notification image is unavailable"); });
+    return () => { cancelled = true; };
   }, [editingRow]);
 
   const reset = () => {
@@ -118,11 +124,10 @@ export function NotificationComposer({ editingRow, onDone, onClearEdit }: Props)
         cacheControl: "3600", upsert: false,
       });
       if (error) throw error;
-      // Generate a signed URL valid for one year. Private bucket, signed URL keeps
-      // the asset accessible to FCM notification renderers and the app preview.
+      // Short-lived preview link; the dispatcher refreshes it before sending.
       const { data: signed, error: sErr } = await supabase.storage
         .from("notification-banners")
-        .createSignedUrl(path, 60 * 60 * 24 * 365);
+        .createSignedUrl(path, NOTIFICATION_BANNER_TTL_SECONDS);
       if (sErr) throw sErr;
       setBannerUrl(signed.signedUrl);
       toast.success("Banner uploaded");
