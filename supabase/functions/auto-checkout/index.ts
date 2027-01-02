@@ -6,6 +6,7 @@
 // it sets check_out_time to (expected + 30 min), applies a flat
 // 1000 MMK auto deduction, and marks deduction_applied = true.
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+import { authorizeScheduledRequest } from "../_shared/scheduled-auth.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const corsHeaders = {
@@ -66,21 +67,14 @@ function isOffDay(profile: any): boolean {
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
-  // Cron-only: require CRON_SECRET or service-role. The public anon key is NOT accepted.
-  const serviceRole = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-  const authHeader = req.headers.get("Authorization") ?? "";
-  const bearer = authHeader.startsWith("Bearer ") ? authHeader.slice(7) : "";
-  const verifier = createClient(Deno.env.get("SUPABASE_URL")!, serviceRole!);
-  const { data: secretMatches } = bearer && bearer !== serviceRole
-    ? await verifier.rpc("verify_cron_secret", { p_candidate: bearer })
-    : { data: false };
-  const allowed = authHeader === `Bearer ${serviceRole}` || secretMatches === true;
-  if (!allowed) {
-    console.warn("[auto-checkout] 401 — invalid/missing CRON_SECRET");
-    return new Response(JSON.stringify({ error: "Unauthorized" }), {
-      status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
-  }
+  // Scheduler-only: managed scheduler credential or service role. Anon key NOT accepted.
+  // TEMPORARY (cutover): the legacy vault credential is still accepted until old jobs are retired.
+  const authResponse = await authorizeScheduledRequest(req, "auto-checkout", corsHeaders, async (candidate) => {
+    const verifier = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+    const { data } = await verifier.rpc("verify_cron_secret", { p_candidate: candidate });
+    return data === true;
+  });
+  if (authResponse) return authResponse;
 
 
 

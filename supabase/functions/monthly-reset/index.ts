@@ -1,6 +1,7 @@
 // Runs near end-of-month (Yangon time). When tomorrow's Yangon date is the 1st,
 // resets the current month's bonus_transactions, salaries, and leave_manual_deductions.
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { authorizeScheduledRequest } from "../_shared/scheduled-auth.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -16,24 +17,14 @@ function yangonDateAt(offsetDays = 0) {
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
-  // Accept CRON_SECRET, service-role, or internal pg_cron (anon apikey).
-  // Destructive guard: ?force=1 still requires CRON_SECRET / service-role.
-  const serviceRole = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-  const authHeader = req.headers.get("Authorization") ?? "";
-  const bearer = authHeader.startsWith("Bearer ") ? authHeader.slice(7) : "";
-  let isPrivileged = !!(serviceRole && authHeader === `Bearer ${serviceRole}`);
-  if (!isPrivileged && bearer) {
-    // Verify against the rotated vault secret (same source pg_cron uses).
-    const verifier = createClient(Deno.env.get("SUPABASE_URL")!, serviceRole!);
-    const { data: ok } = await verifier.rpc("verify_cron_secret", { p_candidate: bearer });
-    isPrivileged = ok === true;
-  }
-  if (!isPrivileged) {
-    console.warn("[monthly-reset] 401 — invalid/missing CRON_SECRET");
-    return new Response(JSON.stringify({ error: "Unauthorized" }), {
-      status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
-  }
+  // Scheduler-only: managed scheduler credential or service role. Anon key NOT accepted.
+  // TEMPORARY (cutover): the legacy vault credential is still accepted until old jobs are retired.
+  const authResponse = await authorizeScheduledRequest(req, "monthly-reset", corsHeaders, async (candidate) => {
+    const verifier = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+    const { data } = await verifier.rpc("verify_cron_secret", { p_candidate: candidate });
+    return data === true;
+  });
+  if (authResponse) return authResponse;
   const force = new URL(req.url).searchParams.get("force") === "1";
 
   try {

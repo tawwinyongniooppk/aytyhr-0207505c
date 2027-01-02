@@ -7,6 +7,7 @@
 // (D) Mark overdue calendar assignments (event ended before today, status not submitted/approved/overdue OR rejected) → insert 0-amount bonus row.
 
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { authorizeScheduledRequest } from "../_shared/scheduled-auth.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -61,19 +62,14 @@ async function sendCreditPushes(rows: Array<{ user_id: string; amount: number; t
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
-  const serviceRole = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-  const authHeader = req.headers.get("Authorization") ?? "";
-  const bearer = authHeader.startsWith("Bearer ") ? authHeader.slice(7) : "";
-  const verifier = createClient(Deno.env.get("SUPABASE_URL")!, serviceRole!);
-  const { data: secretMatches } = bearer && bearer !== serviceRole
-    ? await verifier.rpc("verify_cron_secret", { p_candidate: bearer })
-    : { data: false };
-  const allowed = authHeader === `Bearer ${serviceRole}` || secretMatches === true;
-  if (!allowed) {
-    return new Response(JSON.stringify({ error: "Unauthorized" }), {
-      status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
-  }
+  // Scheduler-only: managed scheduler credential or service role. Anon key NOT accepted.
+  // TEMPORARY (cutover): the legacy vault credential is still accepted until old jobs are retired.
+  const authResponse = await authorizeScheduledRequest(req, "task-deadline-sweep", corsHeaders, async (candidate) => {
+    const verifier = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+    const { data } = await verifier.rpc("verify_cron_secret", { p_candidate: candidate });
+    return data === true;
+  });
+  if (authResponse) return authResponse;
 
   try {
     const supabase = createClient(

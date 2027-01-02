@@ -5,6 +5,7 @@
 // credits them 1 unit (auto-approved) plus 1/4 of their monthly bonus.
 
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { authorizeScheduledRequest } from "../_shared/scheduled-auth.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_ROLE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -94,19 +95,14 @@ function parseOverrideWindow(raw: string | null, year: number, month: number) {
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
-  // Cron-only endpoint: require CRON_SECRET or service role. Anon key NOT accepted.
-  const authHeader = req.headers.get("Authorization") ?? "";
-  const bearer = authHeader.startsWith("Bearer ") ? authHeader.slice(7) : "";
-  const verifier = createClient(SUPABASE_URL, SERVICE_ROLE);
-  const { data: secretMatches } = bearer && bearer !== SERVICE_ROLE
-    ? await verifier.rpc("verify_cron_secret", { p_candidate: bearer })
-    : { data: false };
-  const isPrivileged = authHeader === `Bearer ${SERVICE_ROLE}` || secretMatches === true;
-  if (!isPrivileged) {
-    return new Response(JSON.stringify({ error: "Unauthorized" }), {
-      status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
-  }
+  // Scheduler-only: managed scheduler credential or service role. Anon key NOT accepted.
+  // TEMPORARY (cutover): the legacy vault credential is still accepted until old jobs are retired.
+  const authResponse = await authorizeScheduledRequest(req, "auto-weekly-task-credit", corsHeaders, async (candidate) => {
+    const verifier = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+    const { data } = await verifier.rpc("verify_cron_secret", { p_candidate: candidate });
+    return data === true;
+  });
+  if (authResponse) return authResponse;
   try {
     const t = mmtToday();
     // x-force-window is admin-only (already gated above by isPrivileged).
