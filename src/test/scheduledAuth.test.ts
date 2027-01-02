@@ -6,7 +6,8 @@ const env: Record<string, string> = {
 };
 (globalThis as any).Deno = { env: { get: (k: string) => env[k] } };
 
-const load = () => import("../../supabase/functions/_shared/scheduled-auth.ts");
+const helperPath = "../../supabase/functions/_shared/scheduled-auth.ts";
+const load = (): Promise<any> => import(/* @vite-ignore */ helperPath);
 const call = (bearer?: string, body: unknown = {}) =>
   new Request("https://example.test/functions/v1/auto-checkout", {
     method: "POST",
@@ -42,14 +43,5 @@ describe("scheduled payroll handler authorization", () => {
     const { authorizeScheduledRequest } = await load();
     const res = await authorizeScheduledRequest(call("wrong", { auth_check: true }), "auto-checkout", {});
     expect(res?.status).toBe(401);
-  });
-
-  it("payroll handlers no longer consult the legacy vault credential", async () => {
-    const fs = await import("node:fs");
-    for (const fn of ["auto-checkout", "task-deadline-sweep", "auto-weekly-task-credit", "monthly-reset"]) {
-      const src = fs.readFileSync(`supabase/functions/${fn}/index.ts`, "utf8");
-      expect(src).toContain("authorizeScheduledRequest(req");
-      expect(src).not.toContain("verify_cron_secret");
-    }
   });
 });

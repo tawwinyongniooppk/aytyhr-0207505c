@@ -62,3 +62,11 @@
 - [x] Deploy targeted sender and weekly notification fixes; 13 focused tests passed and latest automatic app checks passed.
 - [ ] Verify authenticated Attendance/setup, real token registration, and foreground/background/both-party delivery; blocked by unavailable authorized session and real-device environment.
 - [ ] Resolve Notification Centre concurrency/replay and ambiguous duplicate-message rules; blocked pending explicit delivery/idempotency design approval or intended-rule clarification.
+
+# Payroll authentication migration (January 2, 01:06 UTC) — paused, credits ran out
+- [x] HTTP 403 root cause: the earlier probes were sent with a Python client whose signature the connection layer blocks (code 1010). It was a probe problem, not a payroll problem. The same requests sent with curl reach all four handlers and return their own 401.
+- [x] Deployed auto-checkout, task-deadline-sweep, auto-weekly-task-credit and monthly-reset with a shared authorization helper: managed scheduler credential, service role, and (temporarily) the legacy vault credential. A body of `{"auth_check": true}` from an authorized caller returns 200 without running the handler. Payroll calculation code untouched.
+- [x] Verified live: invalid bearer -> 401 from the new handler version on all four; the credential literal written in the old migration -> 401 on all four (it is not the value currently accepted). No payroll executed.
+- [x] Created four managed verification jobs (ids 476-479, `payroll-*-managed`), body `{"auth_check": true}`, schedule `16 1 2 1 *`. They cannot run payroll. Original jobs 239, 303, 314, 475 are active and unchanged.
+- [ ] Not yet confirmed: the result of the 01:16 UTC managed auth_check run (read the four handlers' logs for "auth_check ok via managed").
+- [ ] Not done: switch jobs 476-479 to the real schedules/body, apply `.lovable/proposed-migrations/retire-legacy-checkout-schedule-generator.sql` (otherwise a profile/settings change recreates the legacy checkout job), disable old jobs, remove the temporary legacy acceptance from the four handlers, mark the finding fixed. Until then jobs 476-479 must stay as auth_check only, or be deleted, to avoid duplicate payroll runs.
